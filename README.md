@@ -8,8 +8,7 @@ We have incorporated both Bitmap Display and Keyboard and Display MMIO so you ca
 
 How to play:
 1) Open your MARS application, if you haven't download it already.
-2) Download the .asm files within this repo.
-  a) Make sure that both files are within the same folder so it's easier for the main code to find the macros file
+2) Download the .asm files within this repo. (Make sure that both files are within the same folder so it's easier for the main code to find the macros file)
 3) Insert the Snake.asm file into MARS (Optional: put the macrosSnake.asm file in MARS as well)
 4) Open both Bitmap Display and Keyboard and Display MMIO, they're located in Tools
 5) Run Snake.asm and make sure to connect both the Bitmap Display and Keyboard and Display MMIO
