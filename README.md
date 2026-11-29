@@ -2,7 +2,7 @@
 
 ## Members: Jasper Olson, Kimberly Bui, Lily Konefat, Maxwell Severson, Sean Ayuby
 
-================================================================
+
 Welcome to Snake! In assembly! This repository contains information and code to let you play Snake in MARS MIPS Assembly.
 We have incorporated both Bitmap Display and Keyboard and Display MMIO so you can have a visual when playing the game.
 
