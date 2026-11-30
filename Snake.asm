@@ -23,14 +23,14 @@
 #adresses occupied:
 .eqv screenAddress $s0 #s0  - address 0 of the screen
 .eqv snakeHead $s1 #s1 - snake head's address
-#s2 - snake tail's address
-#s3 - time of last update
-#s4 - number of fruits eaten
-#s5 & s6 - music board & counter
+.eqv snakeTail $s2 #s2 - snake tail's address
+.eqv updateTime $s3 #s3 - time of last update
+.eqv fruitCounter $s4 #s4 - number of fruits eaten
+.eqv musicBoard $s5 #s5 & s7 - music board & counter
+.eqv musicCounter $s7
 #t0 & t1 - temp values for all the macros
-#t2 - time elapsed since code began, and other temporary values when a third is needed
+.eqv codeTime $t2 #t2 - time elapsed since code began, and other temporary values when a third is needed
 #t3 & t4 - user input direction
-#t7 - board clears
 .eqv optionSelect $t5
 .eqv speed $t6
 .eqv chimeSpeed $t8
@@ -139,23 +139,23 @@ start:
 #start keeping track of system time
 li $v0, 30
 syscall
-move $s3, $a0
+move updateTime, $a0
 #screen stays in $s0
-la $s0, screen
+la screenAddress, screen
 #starting the head at space 107
-addi $s1, $s0, 428
+addi snakeHead, screenAddress, 428
 #starting the tail at space 98
-addi $s2, $s0, 392
+addi snakeTail, screenAddress, 392
 #start the direction moving right
 li $t3, 'd'
 #start the number of fruits eaten at 0
-li $s4, 0
+li fruitCounter, 0
 #draw the initial board
 drawScreen
 #Initialize music values
-la $s5, music #base address for music sheet
+la musicBoard, music #base address for music sheet
 li chimeSpeed, 0 #duration of time to wait
-move $s7, $a0 #time since last chime
+move musicCounter, $a0 #time since last chime
 
 #movement
 loop:
@@ -169,14 +169,14 @@ andi $t0, $t0, 0x0001
 #if something was pressed, go to the method
 bgtu $t0, $zero, changeDirection
 #find the time since the last note was played
-subu $t2, $a0, $s7
-bgtu $t2, chimeSpeed, musicTime
+subu codeTime, $a0, musicCounter
+bgtu codeTime, chimeSpeed, musicTime
 #loop back to the top if not enough time has passed
-subu $t2, $a0, $s3  
+subu codeTime, $a0, updateTime  
 #step speed
-bltu $t2, speed, loop
+bltu codeTime, speed, loop
 #now that we're ready, update $s3 to mark this timestamp
-move $s3, $a0     
+move updateTime, $a0     
 
 #if 2 keypresses have come through since the last update, handle the old one first
 #if t1 is 1, there are 2 or more keypresses to process
@@ -233,7 +233,7 @@ keyOK:
 	j loop
 	
 musicTime:
-addu $s7, $s7, chimeSpeed
+addu musicCounter, musicCounter, chimeSpeed
 musicMacro
 j loop
 
