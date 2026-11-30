@@ -1,5 +1,6 @@
 #------MACROS------#
 
+#------Main Menu & Options------#
 .macro printInMMIO(%reg)
 	li $t0, 12
 	putChar($t0)
@@ -17,6 +18,93 @@ wait:
 exit:
 .end_macro
 
+.macro drawMainMenu
+	#load the main menu
+	li $t7, 12
+	putChar($t7)
+	la $s0, mainMenu
+loop: 
+	lb $a0, 0($s0) #load byte into $a0, from the offset(base address(screen))
+	beq $a0, $zero, exit #exit once value is null just like death screen
+wait:
+	lw $t1, 0xffff0008($zero)
+	andi $t1, $t1, 1
+	beq $t1, $zero, wait
+	sw $a0, 0xffff000c($zero)
+	addi $s0, $s0, 1
+	j loop
+exit:
+.end_macro
+
+.macro drawOption
+	li $t7, 12
+	putChar($t7)
+	la $s0, options
+loop: 
+	lb $a0, 0($s0) #load byte into $a0, from the offset(base address(screen))
+	beq $a0, $zero, exit #exit once value is null just like death screen
+wait:
+	lw $t1, 0xffff0008($zero)
+	andi $t1, $t1, 1
+	beq $t1, $zero, wait
+	sw $a0, 0xffff000c($zero)
+	addi $s0, $s0, 1
+	j loop
+exit:
+.end_macro
+
+.macro Options(%int)
+	move $t0, %int
+	beq $t0, 'e', easySp
+	beq $t0, 'n', normalSp
+	beq $t0, 'h', hardSp
+easySp:
+	li $t7, 12
+	putChar($t7)
+	printInMMIO(easy)
+	li speed, 225
+easyloop:
+	lui $t0, 0xffff
+	lw $t1, 0($t0)
+	andi $t1, $t1, 0x0001
+	beq $t1, $zero, easyloop
+	lw $a0, 4($t0)
+	move optionSelect, $a0
+	beq optionSelect, 'c', exit
+	j easyloop
+normalSp:
+	li $t7, 12
+	putChar($t7)
+	printInMMIO(normal)
+	li speed, 175
+normalloop:
+	lui $t0, 0xffff
+	lw $t1, 0($t0)
+	andi $t1, $t1, 0x0001
+	beq $t1, $zero, normalloop
+	lw $a0, 4($t0)
+	move optionSelect, $a0
+	beq $a0, 'c', exit
+	j normalSp
+hardSp:
+	li $t7, 12
+	putChar($t7)
+	printInMMIO(hard)
+	li speed, 75
+hardloop:
+	lui $t0, 0xffff
+	lw $t1, 0($t0)
+	andi $t1, $t1, 0x0001
+	beq $t1, $zero, hardloop
+	lw $a0, 4($t0)
+	move optionSelect, $a0
+	beq $a0, 'c', exit
+	j hardSp
+exit:
+.end_macro
+#-------#
+
+#------GAMEPLAY------#
 #prints out the full grid with spaces for 0 and boxes for 1
 .macro drawScreen
 	#reset t0 because it gets used elsewhere 
@@ -116,41 +204,6 @@ wait:
 	beqz $t1, wait
 	#leave once it's done
 .end_macro 
-
-.macro drawMainMenu
-	#load the main menu
-	li $t7, 12
-	putChar($t7)
-	la $s0, mainMenu
-loop: 
-	lb $a0, 0($s0) #load byte into $a0, from the offset(base address(screen))
-	beq $a0, $zero, exit #exit once value is null just like death screen
-wait:
-	lw $t1, 0xffff0008($zero)
-	andi $t1, $t1, 1
-	beq $t1, $zero, wait
-	sw $a0, 0xffff000c($zero)
-	addi $s0, $s0, 1
-	j loop
-exit:
-.end_macro
-
-.macro drawOption
-	li $t7, 12
-	putChar($t7)
-	la $s0, options
-loop: 
-	lb $a0, 0($s0) #load byte into $a0, from the offset(base address(screen))
-	beq $a0, $zero, exit #exit once value is null just like death screen
-wait:
-	lw $t1, 0xffff0008($zero)
-	andi $t1, $t1, 1
-	beq $t1, $zero, wait
-	sw $a0, 0xffff000c($zero)
-	addi $s0, $s0, 1
-	j loop
-exit:
-.end_macro
 
 #prints a character, or clears the display
 .macro putChar(%c)
@@ -365,58 +418,9 @@ next:
 	#leave
 exit:
 .end_macro 
+#-----#
 
-.macro Options(%int)
-	move $t0, %int
-	beq $t0, 'e', easySp
-	beq $t0, 'n', normalSp
-	beq $t0, 'h', hardSp
-easySp:
-	li $t7, 12
-	putChar($t7)
-	printInMMIO(easy)
-	li speed, 225
-easyloop:
-	lui $t0, 0xffff
-	lw $t1, 0($t0)
-	andi $t1, $t1, 0x0001
-	beq $t1, $zero, easyloop
-	lw $a0, 4($t0)
-	move optionSelect, $a0
-	beq optionSelect, 'c', exit
-	j easyloop
-normalSp:
-	li $t7, 12
-	putChar($t7)
-	printInMMIO(normal)
-	li speed, 175
-normalloop:
-	lui $t0, 0xffff
-	lw $t1, 0($t0)
-	andi $t1, $t1, 0x0001
-	beq $t1, $zero, normalloop
-	lw $a0, 4($t0)
-	move optionSelect, $a0
-	beq $a0, 'c', exit
-	j normalSp
-hardSp:
-	li $t7, 12
-	putChar($t7)
-	printInMMIO(hard)
-	li speed, 75
-hardloop:
-	lui $t0, 0xffff
-	lw $t1, 0($t0)
-	andi $t1, $t1, 0x0001
-	beq $t1, $zero, hardloop
-	lw $a0, 4($t0)
-	move optionSelect, $a0
-	beq $a0, 'c', exit
-	j hardSp
-exit:
-.end_macro
-
-
+#------Music-----#
 .macro musicMacro
 		lw $a0, 0($s5)		#load the pitch in $a0
 		addi $s5, $s5, 4
